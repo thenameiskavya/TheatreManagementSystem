@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theatre Ticket Booking</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container">
+    <span class="navbar-brand mb-0 h1">Theatre Ticket Booking Management</span>
+    <button class="btn btn-primary" onclick="openAdd()">+ New Booking</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="alertBox"></div>
+
+  <!-- Report controls -->
+  <div class="card mb-4">
+    <div class="card-header fw-bold">Reports</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Show Date</label>
+          <div class="input-group">
+            <input type="date" id="repDate" class="form-control">
+            <button class="btn btn-outline-primary" onclick="report('date','showDate','repDate')">Search</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Movie Name</label>
+          <div class="input-group">
+            <input type="text" id="repMovie" class="form-control" placeholder="e.g. Leo">
+            <button class="btn btn-outline-primary" onclick="report('movie','movieName','repMovie')">Search</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Customer Name</label>
+          <div class="input-group">
+            <input type="text" id="repCustomer" class="form-control" placeholder="e.g. Rahul">
+            <button class="btn btn-outline-primary" onclick="report('customer','customerName','repCustomer')">Search</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-secondary mt-3" onclick="clearReports()">Show All Bookings</button>
+    </div>
+  </div>
+
+  <!-- Bookings table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped bg-white align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th><th>Customer</th><th>Movie</th><th>Show Date</th><th>Show Time</th>
+          <th>Seats</th><th>Price/Seat</th><th>Total Amount</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">New Booking</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="mb-3">
+          <label class="form-label">Customer Name</label>
+          <input id="customerName" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Movie Name</label>
+          <input id="movieName" class="form-control">
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label">Show Date</label>
+            <input id="showDate" type="date" class="form-control">
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label">Show Time</label>
+            <input id="showTime" type="time" class="form-control">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label">Seats Booked (&gt; 0)</label>
+            <input id="seatsBooked" type="number" min="1" class="form-control" oninput="updateTotal()">
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label">Ticket Price (per seat)</label>
+            <input id="unitPrice" type="number" min="0.01" step="0.01" value="250" class="form-control" oninput="updateTotal()">
+          </div>
+        </div>
+        <div class="alert alert-info mb-0">
+          Total Amount: <strong id="totalPreview">0.00</strong>
+          <small class="d-block text-muted">Final amount is calculated by the server (Seats x Price).</small>
+        </div>
+        <div id="formError" class="text-danger fw-bold mt-2"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-primary" onclick="saveBooking()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Works when served by Spring Boot (same origin) or when this file is opened directly.
+const API = (location.protocol === "file:" ? "http://localhost:8080" : "") + "/api/v1/theatre-bookings";
+const $ = id => document.getElementById(id);
+let current = [];
+let modal;
+
+document.addEventListener("DOMContentLoaded", () => {
+  modal = new bootstrap.Modal($("bookingModal"));
+  loadAll();
+});
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function alertMsg(text, type){
+  $("alertBox").innerHTML = text ? `<div class="alert alert-${type} alert-dismissible">${esc(text)}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>` : "";
+}
+
+function render(list){
+  current = list;
+  $("rows").innerHTML = list.length ? list.map((b, i) => `
+    <tr>
+      <td>${b.bookingId}</td><td>${esc(b.customerName)}</td><td>${esc(b.movieName)}</td>
+      <td>${b.showDate}</td><td>${esc(b.showTime)}</td><td>${b.seatsBooked}</td>
+      <td>${b.unitPrice ?? ""}</td><td>${b.totalAmount}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="openEdit(${i})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="cancelBooking(${b.bookingId})">Cancel</button>
+      </td>
+    </tr>`).join("") : `<tr><td colspan="9" class="text-center">No bookings found</td></tr>`;
+}
+
+async function loadAll(){
+  try {
+    const res = await fetch(API);
+    render(await res.json());
+  } catch(e){ alertMsg("Cannot reach backend. Is it running on port 8080?", "danger"); }
+}
+
+// time picker gives "18:30"; the API wants "06:30 PM"
+function to12(v){
+  if(!v) return "";
+  let [h,m] = v.split(":"); h = parseInt(h);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return String(h).padStart(2,"0") + ":" + m + " " + ap;
+}
+function to24(t){
+  const m = /^(\d{1,2}):(\d{2})\s?(AM|PM)$/i.exec((t || "").trim());
+  if(!m) return "";
+  let h = parseInt(m[1]) % 12;
+  if(m[3].toUpperCase() === "PM") h += 12;
+  return String(h).padStart(2,"0") + ":" + m[2];
+}
+
+function updateTotal(){
+  const seats = parseInt($("seatsBooked").value) || 0;
+  const price = parseFloat($("unitPrice").value) || 0;
+  $("totalPreview").textContent = (seats * price).toFixed(2);
+}
+
+function openAdd(){
+  ["editId","customerName","movieName","showDate","showTime","seatsBooked"].forEach(id => $(id).value = "");
+  $("unitPrice").value = "250";
+  $("modalTitle").textContent = "New Booking";
+  $("formError").textContent = "";
+  updateTotal();
+  modal.show();
+}
+
+function openEdit(i){
+  const b = current[i];
+  $("editId").value = b.bookingId;
+  $("customerName").value = b.customerName;
+  $("movieName").value = b.movieName;
+  $("showDate").value = b.showDate;
+  $("showTime").value = to24(b.showTime);
+  $("seatsBooked").value = b.seatsBooked;
+  $("unitPrice").value = b.unitPrice ?? 250;
+  $("modalTitle").textContent = "Edit Booking #" + b.bookingId;
+  $("formError").textContent = "";
+  updateTotal();
+  modal.show();
+}
+
+async function saveBooking(){
+  const id = $("editId").value;
+  const seats = parseInt($("seatsBooked").value);
+  const body = {
+    customerName: $("customerName").value,
+    movieName: $("movieName").value,
+    showDate: $("showDate").value,
+    showTime: to12($("showTime").value),
+    seatsBooked: isNaN(seats) ? null : seats,
+    unitPrice: $("unitPrice").value ? parseFloat($("unitPrice").value) : null
+  };
+  try {
+    const res = await fetch(id ? `${API}/${id}` : API, {
+      method: id ? "PUT" : "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if(!res.ok){ $("formError").textContent = data.error || "Error"; return; }
+    modal.hide();
+    alertMsg(id ? "Booking updated." : "Booking added. Total amount = " + data.totalAmount, "success");
+    loadAll();
+  } catch(e){ $("formError").textContent = "Cannot reach backend"; }
+}
+
+async function cancelBooking(id){
+  if(!confirm("Cancel booking #" + id + "?")) return;
+  const res = await fetch(`${API}/${id}`, {method:"DELETE"});
+  alertMsg(res.ok ? "Booking cancelled." : "Could not cancel booking.", res.ok ? "success" : "danger");
+  loadAll();
+}
+
+async function report(path, param, inputId){
+  const v = $(inputId).value.trim();
+  if(!v){ alertMsg("Enter a value for the report.", "warning"); return; }
+  const res = await fetch(`${API}/reports/${path}?${param}=${encodeURIComponent(v)}`);
+  const data = await res.json();
+  if(!res.ok){ alertMsg(data.error || "Error", "danger"); return; }
+  alertMsg("", "");
+  render(data);
+}
+
+function clearReports(){
+  ["repDate","repMovie","repCustomer"].forEach(id => $(id).value = "");
+  alertMsg("", "");
+  loadAll();
+}
+</script>
+</body>
+</html>

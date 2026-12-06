@@ -76,10 +76,10 @@
           <label class="form-label">Customer Name</label>
           <input id="customerName" class="form-control">
         </div>
-        <div class="mb-3">
-          <label class="form-label">Movie Name</label>
-          <input id="movieName" class="form-control">
-        </div>
+       <div class="mb-3">
+       <label class="form-label">Movie Name</label>
+       <select id="movieName" class="form-select"></select>
+         </div>
         <div class="row">
           <div class="col-6 mb-3">
             <label class="form-label">Show Date</label>
@@ -97,7 +97,7 @@
           </div>
           <div class="col-6 mb-3">
             <label class="form-label">Ticket Price (per seat)</label>
-            <input id="unitPrice" type="number" min="0.01" step="0.01" value="250" class="form-control" oninput="updateTotal()">
+           <select id="unitPrice" class="form-select" onchange="updateTotal()"></select>
           </div>
         </div>
         <div class="alert alert-info mb-0">
@@ -121,11 +121,30 @@ const API = (location.protocol === "file:" ? "http://localhost:8080" : "") + "/a
 const $ = id => document.getElementById(id);
 let current = [];
 let modal;
+//Edit these lists to change the dropdown options
+const MOVIES = ["Leo", "Jailer", "Vikram", "Master", "Kantara", "RRR", "KGF Chapter 2"];
+const PRICES = [100, 150, 200, 250, 300, 400, 500];
 
+function fillSelect(id, values, placeholder){
+  const sel = $(id);
+  sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : "") +
+    values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+}
+
+function setSelect(id, value){
+  const sel = $(id);
+  value = String(value);
+  if(value && ![...sel.options].some(o => o.value === value)){
+    sel.add(new Option(value, value));
+  }
+  sel.value = value;
+}
 document.addEventListener("DOMContentLoaded", () => {
-  modal = new bootstrap.Modal($("bookingModal"));
-  loadAll();
-});
+	  modal = new bootstrap.Modal($("bookingModal"));
+	  fillSelect("movieName", MOVIES, "-- Select Movie --");   // new line
+	  fillSelect("unitPrice", PRICES);                         // new line
+	  loadAll();
+	});
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
@@ -190,11 +209,11 @@ function openEdit(i){
   const b = current[i];
   $("editId").value = b.bookingId;
   $("customerName").value = b.customerName;
-  $("movieName").value = b.movieName;
+  setSelect("movieName", b.movieName);
   $("showDate").value = b.showDate;
   $("showTime").value = to24(b.showTime);
   $("seatsBooked").value = b.seatsBooked;
-  $("unitPrice").value = b.unitPrice ?? 250;
+  setSelect("unitPrice", b.unitPrice ?? 250);
   $("modalTitle").textContent = "Edit Booking #" + b.bookingId;
   $("formError").textContent = "";
   updateTotal();

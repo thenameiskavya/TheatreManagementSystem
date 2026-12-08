@@ -243,6 +243,13 @@ src/main/resources/static/	Static frontend resources, if included
 
 
 Author
+Github Repository:
+https://github.com/thenameiskavya/TheatreManagementSystem
+
+Live Website:
+
+https://theatremanagementsystem-production-b56df431.up.railway.app/
+
 Theatre Ticket Booking Management System
 Developed as a Java Spring Boot REST API project using MySQL and an HTML/JavaScript frontend.
 

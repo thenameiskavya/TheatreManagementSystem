@@ -160,6 +160,9 @@ Frontend Access
 After the application starts, open the following address in your browser:
 
 http://localhost:8080/
+
+
+
 API test requests (Postman)
 Base URL: http://localhost:8080/api/v1/theatre-bookings
 

@@ -1,3 +1,4 @@
+# Theatre Management System 
 Theatre Ticket Booking Management System (Spring Boot REST API)
 A Theatre Ticket Booking Management System developed using Java, Spring Boot, Spring Data JPA, MySQL, and an HTML/CSS/JavaScript frontend. The application allows users to manage theatre ticket bookings through a web interface and REST API.
 

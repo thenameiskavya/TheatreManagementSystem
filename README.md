@@ -166,17 +166,18 @@ API test requests (Postman)
 
 
 Base URL: http://localhost:8080/api/v1/theatre-bookings
+## API Endpoints
 
-Operation   	Method	                    URL	                                      Expected
-
-Add	           POST	     /api/v1/theatre-bookings	                                          201
-List	           GET	     /api/v1/theatre-bookings	                                          200
-Get by id	           GET	     / api/v1/theatre-bookings/1	                                          200
-Update	           PUT	     /api/v1/theatre-bookings/1	                                          200
-Cancel	           DELETE	     /api/v1/theatre-bookings/1	                                          204
-Report date	GET	     /api/v1/theatre-bookings/reports/date?showDate=2026-12-05             200
-Report movie	GET	     /api/v1/theatre-bookings/reports/movie?movieName=leo	         200
-Report customer	GET	     /api/v1/theatre-bookings/reports/customer?customerName=rahul	         200
+| Operation | Method | URL | Expected Status |
+|---|---|---|---|
+| Add Booking | POST | `/api/v1/theatre-bookings` | 201 Created |
+| List All Bookings | GET | `/api/v1/theatre-bookings` | 200 OK |
+| Get Booking by ID | GET | `/api/v1/theatre-bookings/1` | 200 OK |
+| Update Booking | PUT | `/api/v1/theatre-bookings/1` | 200 OK |
+| Cancel Booking | DELETE | `/api/v1/theatre-bookings/1` | 204 No Content |
+| Report by Date | GET | `/api/v1/theatre-bookings/reports/date?showDate=2026-12-05` | 200 OK |
+| Report by Movie | GET | `/api/v1/theatre-bookings/reports/movie?movieName=leo` | 200 OK |
+| Report by Customer | GET | `/api/v1/theatre-bookings/reports/customer?customerName=rahul` | 200 OK |
 
 Sample body for POST / PUT:
 

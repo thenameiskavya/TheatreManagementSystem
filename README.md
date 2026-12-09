@@ -298,5 +298,3 @@ Developed as a Java Spring Boot REST API project using MySQL and an HTML/JavaScr
 
 <img width="1870" height="590" alt="Screenshot 2026-12-03 153803" src="https://github.com/user-attachments/assets/1a97a8f0-e18f-410e-b243-1c8951ee5204" />  
 
-<img width="1892" height="885" alt="Screenshot 2026-12-03 153727" src="https://github.com/user-attachments/assets/c3a53a16-2fbf-490b-891c-
-

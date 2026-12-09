@@ -179,8 +179,10 @@ Base URL: http://localhost:8080/api/v1/theatre-bookings
 | Report by Movie | GET | `/api/v1/theatre-bookings/reports/movie?movieName=leo` | 200 OK |
 | Report by Customer | GET | `/api/v1/theatre-bookings/reports/customer?customerName=rahul` | 200 OK |
 
-Sample body for POST / PUT:
 
+### Sample Booking Request
+
+```json
 {
   "customerName": "Rahul",
   "movieName": "Leo",
@@ -188,6 +190,7 @@ Sample body for POST / PUT:
   "showTime": "06:30 PM",
   "seatsBooked": 3
 }
+```
 
 Response has totalAmount = 750.00 (3 x 250).
 
